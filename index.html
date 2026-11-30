@@ -288,16 +288,16 @@ const SERIES = {
 // Приложение 1. Календарь этапов и коэффициенты K на сезон 2026-2027
 // from/to — даты; month — если известен только месяц; без дат и месяца — «по назначению»
 const RAW = [
-  {s:['mec'], t:'Middle East Cup J/70', st:'4-й этап', from:'2026-12-10', to:'2026-12-13', place:'ОАЭ', flag:'🇦🇪', k:4},
+  {s:['mec'], t:'Middle East Cup J/70', st:'4-й этап', from:'2027-01-14', to:'2027-01-17', place:'ОАЭ, Рас-эль-Хайма · RYC', flag:'🇦🇪', k:4},
   {s:['tic'], t:'Tenzor International Cup', st:'1-й этап', from:'2026-12-17', to:'2026-12-20', place:'Турция', flag:'🇹🇷', k:4},
-  {s:['mec'], t:'Middle East Cup J/70', st:'5-й этап', from:'2027-01-14', to:'2027-01-17', place:'Саудовская Аравия', flag:'🇸🇦', k:4},
+  {s:['mec'], t:'Middle East Cup J/70', st:'5-й этап', from:'2027-02-11', to:'2027-02-14', place:'Саудовская Аравия, Amaala Yacht Club', flag:'🇸🇦', k:4},
   {s:['tic'], t:'Tenzor International Cup', st:'2-й этап', from:'2027-01-21', to:'2027-01-24', place:'Турция', flag:'🇹🇷', k:4},
-  {s:['mec'], t:'Middle East Cup J/70', st:'6-й этап', from:'2027-02-11', to:'2027-02-14', place:'Саудовская Аравия', flag:'🇸🇦', k:4},
+  {s:['mec'], t:'Middle East Cup J/70', st:'6-й этап', from:'2027-03-11', to:'2027-03-14', place:'ОАЭ, Рас-эль-Хайма · RYC', flag:'🇦🇪', k:4},
   {s:['tic'], t:'Tenzor International Cup', st:'3-й этап', from:'2027-02-25', to:'2027-02-28', place:'Турция', flag:'🇹🇷', k:4},
-  {s:['mec'], t:'Middle East Cup J/70', st:'7-й этап, заключительный', from:'2027-03-11', to:'2027-03-14', place:'ОАЭ', flag:'🇦🇪', k:5},
   {s:['tic'], t:'Tenzor International Cup', st:'4-й этап', from:'2027-03-18', to:'2027-03-21', place:'Турция', flag:'🇹🇷', k:4},
-  {s:['spec'], t:'Чемпионат БРИКС по парусному спорту', st:'', from:'2027-04-08', to:'2027-04-11', place:'ОАЭ', flag:'🇦🇪', k:5},
+  {s:['mec','spec'], t:'Middle East Cup J/70', st:'7-й этап · Чемпионат БРИКС в классе J/70', from:'2027-04-08', to:'2027-04-11', place:'ОАЭ, Рас-эль-Хайма · RYC', flag:'🇦🇪', k:5},
   {s:['tic'], t:'Tenzor International Cup', st:'5-й этап, заключительный', from:'2027-04-22', to:'2027-04-25', place:'Турция', flag:'🇹🇷', k:5},
+  {s:['mec'], t:'Middle East Cup J/70', st:'8-й этап', from:'2027-04-29', to:'2027-05-02', place:'ОАЭ, Рас-эль-Хайма · RYC', flag:'🇦🇪', k:4},
   {s:['kds'], t:'Кубок двух столиц', st:'1-й этап · Открытие сезона', from:'2027-05-14', to:'2027-05-16', place:'Республика Беларусь', flag:'🇧🇾', k:1},
   {s:['kmm'], t:'Кубок Минского моря', st:'1-й этап', from:'2027-05-23', to:'2027-05-23', place:'Республика Беларусь', flag:'🇧🇾', k:1},
   {s:['tec','spec'], t:'Tenzor Elite Cup', st:'1-й этап · Кубок ШОС по парусному спорту, 1-й этап', from:'2027-05-27', to:'2027-05-30', place:'Республика Беларусь', flag:'🇧🇾', k:3},
@@ -353,6 +353,7 @@ const state = {
   mi: Math.max(0, MONTHS.findIndex(m => m.key === (upcoming ? upcoming.mkey : MONTHS[0].key)))
 };
 
+const inMonth = (e,key) => e.mkey===key || (!!e.to && e.to.slice(0,7)===key);
 const $ = id => document.getElementById(id);
 const match = e => (state.series==='all' || e.s.includes(state.series)) && (!state.k || e.k===state.k);
 const color = e => SERIES[(state.series!=='all' && e.s.includes(state.series)) ? state.series : e.s[0]].c;
@@ -360,6 +361,7 @@ const color = e => SERIES[(state.series!=='all' && e.s.includes(state.series)) ?
 function rangeText(e){
   if(e.a){
     const same = e.a.getTime()===e.b.getTime();
+    if(e.a.getMonth()!==e.b.getMonth()) return e.a.getDate()+' '+MG[e.a.getMonth()]+' – '+e.b.getDate()+' '+MG[e.b.getMonth()]+' '+e.b.getFullYear();
     return (same ? e.a.getDate() : e.a.getDate()+'–'+e.b.getDate())+' '+MG[e.a.getMonth()]+' '+e.a.getFullYear();
   }
   if(e.month){ const d = toDate(e.month+'-01'); return MN[d.getMonth()].toLowerCase()+' '+d.getFullYear()+', дата по назначению'; }
@@ -379,7 +381,7 @@ function card(e){
   let date;
   if(e.a){
     const same = e.a.getTime()===e.b.getTime();
-    date = '<div class="cdate"><b>'+(same?e.a.getDate():e.a.getDate()+'–'+e.b.getDate())+'</b><small>'+MS[e.a.getMonth()]+'</small></div>';
+    date = '<div class="cdate"><b>'+(same?e.a.getDate():e.a.getDate()+'–'+e.b.getDate())+'</b><small>'+MS[e.a.getMonth()]+(e.a.getMonth()!==e.b.getMonth()?'–'+MS[e.b.getMonth()]:'')+'</small></div>';
   } else {
     const lab = e.month ? MS[toDate(e.month+'-01').getMonth()] : '2027';
     date = '<div class="cdate tbd"><b>дата по назна&shy;чению</b><small>'+lab+'</small></div>';
@@ -434,7 +436,7 @@ function renderK(){
 
 function renderStrip(){
   $('mstrip').innerHTML = MONTHS.map((m,i)=>{
-    const n = EVENTS.filter(e=>e.mkey===m.key && match(e)).length;
+    const n = EVENTS.filter(e=>inMonth(e,m.key) && match(e)).length;
     return '<button class="mpill'+(n?'':' empty')+'" type="button" data-i="'+i+'" aria-pressed="'+(i===state.mi)+'">'+
       '<span class="y">'+m.y+'</span><span class="m">'+MS[m.m]+'</span><span class="n">'+(n?n+' '+pl(n,'этап','этапа','этапов'):'—')+'</span></button>';
   }).join('');
@@ -470,7 +472,7 @@ function renderGrid(){
 
 function renderMonthList(){
   const m = MONTHS[state.mi];
-  let evs = EVENTS.filter(e=>e.mkey===m.key && match(e));
+  let evs = EVENTS.filter(e=>inMonth(e,m.key) && match(e));
   let head;
   if(state.day){
     const t = new Date(m.y,m.m,state.day).getTime();
